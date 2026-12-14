@@ -1,0 +1,7 @@
+[
+  { "id": "heron", "name": "왜가리", "foods": ["생선", "쥐"], "image": "heron.svg" },
+  { "id": "hoopoe", "name": "후투티", "foods": ["벌레"], "image": "hoopoe.svg" },
+  { "id": "magpie", "name": "까치", "foods": ["벌레", "열매"], "image": "magpie.svg" },
+  { "id": "sparrow", "name": "참새", "foods": ["벌레", "곡식"], "image": "sparrow.svg" },
+  { "id": "owl", "name": "수리부엉이", "foods": ["쥐"], "image": "owl.svg" }
+]

@@ -1,0 +1,284 @@
+:root {
+  --brand-primary: #d9480f;
+  --brand-soft: #fff0e6;
+  --paper: #fffaf3;
+  --tile-bg: #ffffff;
+  --tile-line: #efe4d6;
+}
+
+body {
+  background: var(--paper);
+  /* Tossface는 숫자 글리프도 갖고 있어 일반 텍스트 숫자가 회색으로 보인다 → 이모지는 .tf로만 쓴다 */
+  font-family: -apple-system, system-ui, "Malgun Gothic", sans-serif;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-4) var(--space-4) max(34px, env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+
+/* ── 버튼 ─────────────────────────────── */
+.btn {
+  min-height: 56px;
+  width: 100%;
+  border: 0;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn-primary {
+  background: var(--brand-primary);
+  color: var(--color-text-inverse);
+}
+.btn-secondary {
+  background: var(--color-bg-canvas);
+  color: var(--color-text-default);
+}
+
+/* ── 인트로 ───────────────────────────── */
+.intro {
+  padding-top: 15vh;
+  text-align: center;
+}
+.intro-title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+.intro-desc {
+  margin: var(--space-3) 0 var(--space-6);
+  font-size: var(--font-size-body-small);
+  color: var(--color-text-subtle);
+}
+.intro-start {
+  max-width: 320px;
+}
+.intro-art {
+  margin-top: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.intro-foods {
+  display: flex;
+  gap: var(--space-3);
+  font-size: 28px;
+}
+
+/* ── 게임 ─────────────────────────────── */
+.game {
+  gap: var(--space-3);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.timer {
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--tile-line);
+  overflow: hidden;
+}
+.timer-fill {
+  height: 100%;
+  border-radius: 6px;
+  transform-origin: left center;
+  animation-name: timer-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.timer-fill.is-paused {
+  animation-play-state: paused;
+}
+@keyframes timer-drain {
+  0% {
+    transform: scaleX(1);
+    background: var(--color-success);
+  }
+  55% {
+    background: var(--color-warning);
+  }
+  80%,
+  100% {
+    background: var(--color-danger);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.stage-label {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.bird-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-2) 0 var(--space-3);
+  border-radius: 20px;
+  background: var(--brand-soft);
+}
+.bird-name {
+  margin: 0;
+  font-size: var(--font-size-subtitle);
+  font-weight: 600;
+  color: var(--color-text-default);
+}
+.bird-foods {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  display: flex;
+  gap: var(--space-1);
+}
+.food-chip {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--tile-bg);
+  box-shadow: 0 1px 4px rgba(25, 31, 40, 0.12);
+  font-size: 20px;
+}
+.cleared-badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-4);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--color-success);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-body-small);
+  font-weight: 700;
+  animation: pop 0.25s ease-out;
+}
+
+/* ── 타일판 ───────────────────────────── */
+.board {
+  position: relative;
+  display: grid;
+  /* 세로 공간(화면 높이 - 위쪽 영역 약 270px)에 맞춰 폭을 정한다 */
+  width: min(100%, 420px, calc((100dvh - 270px) * var(--cols) / var(--rows)));
+  min-width: calc(44px * var(--cols)); /* 터치 타깃 44px 하한 */
+  aspect-ratio: var(--cols) / var(--rows);
+  container-type: inline-size;
+  touch-action: none;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  margin: 3px;
+  border-radius: 12px;
+  background: var(--tile-bg);
+  box-shadow: inset 0 0 0 1.5px var(--tile-line);
+  font-size: calc(100cqw / var(--cols) * 0.5);
+  line-height: 1;
+  transition: background-color 0.12s;
+}
+.tile.is-selected {
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 2.5px var(--brand-primary);
+}
+.board.is-cleared .tile.is-selected {
+  background: #e3f8ee;
+  box-shadow: inset 0 0 0 2.5px var(--color-success);
+}
+.tile.is-wrong {
+  background: #ffe9eb;
+  box-shadow: inset 0 0 0 2.5px var(--color-danger);
+  animation: shake 0.35s;
+}
+.board-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.board-line polyline {
+  fill: none;
+  stroke: var(--brand-primary);
+  stroke-opacity: 0.55;
+  stroke-width: 0.16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.board.is-cleared .board-line polyline {
+  stroke: var(--color-success);
+}
+
+/* ── 게임 오버 ─────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--dim);
+  z-index: 10;
+}
+.dialog {
+  width: 100%;
+  max-width: 480px;
+  padding: var(--space-5) var(--space-4) max(34px, env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: var(--color-bg);
+  text-align: center;
+  animation: slide-up 0.25s ease-out;
+}
+.dialog-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+.dialog-desc {
+  margin: var(--space-2) 0 var(--space-5);
+  font-size: var(--font-size-body);
+  color: var(--color-text-subtle);
+}
+.dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+@keyframes pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.bird-img {
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
