@@ -1,4 +1,6 @@
 :root {
+  /* 게임 화면에서 타일판 외 세로 공간(헤더·시간바·새 카드·여백) */
+  --board-reserved: 290px;
   --brand-primary: #d9480f;
   --brand-soft: #fff0e6;
   --paper: #fffaf3;
@@ -78,6 +80,8 @@ body {
 
 /* ── 게임 ─────────────────────────────── */
 .game {
+  /* 상단은 토스 앱 Safe Area 바로 아래부터 (게임 앱은 내비게이션 바가 화면 위에 떠 있다) */
+  padding-top: calc(var(--safe-top, 0px) + 4px);
   gap: var(--space-3);
   user-select: none;
   -webkit-user-select: none;
@@ -118,6 +122,17 @@ body {
   }
 }
 
+.game-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px; /* 닫기(X) 버튼 줄 높이: top + 5~10px에서 시작하는 버튼과 같은 줄 */
+  /* 오른쪽 위 더보기·닫기 버튼 자리를 비운다 */
+  padding-right: calc(var(--safe-right, 0px) + 110px);
+}
+.game-header .stage-label {
+  margin-top: 4px;
+}
 .stage-label {
   margin: 0;
   font-size: var(--font-size-title);
@@ -147,7 +162,15 @@ body {
   right: var(--space-4);
   bottom: var(--space-3);
   display: flex;
+  align-items: center;
   gap: var(--space-1);
+}
+.food-count {
+  margin-left: var(--space-1);
+  font-size: var(--font-size-subtitle);
+  font-weight: 700;
+  color: var(--color-text-strong);
+  font-variant-numeric: tabular-nums;
 }
 .food-chip {
   display: grid;
@@ -159,72 +182,90 @@ body {
   box-shadow: 0 1px 4px rgba(25, 31, 40, 0.12);
   font-size: 20px;
 }
-.cleared-badge {
-  position: absolute;
-  top: var(--space-3);
-  left: var(--space-4);
-  margin: 0;
-  padding: var(--space-1) var(--space-3);
-  border-radius: 999px;
-  background: var(--color-success);
-  color: var(--color-text-inverse);
-  font-size: var(--font-size-body-small);
-  font-weight: 700;
-  animation: pop 0.25s ease-out;
-}
-
 /* ── 타일판 ───────────────────────────── */
 .board {
   position: relative;
-  display: grid;
-  /* 세로 공간(화면 높이 - 위쪽 영역 약 270px)에 맞춰 폭을 정한다 */
-  width: min(100%, 420px, calc((100dvh - 270px) * var(--cols) / var(--rows)));
-  min-width: calc(44px * var(--cols)); /* 터치 타깃 44px 하한 */
-  aspect-ratio: var(--cols) / var(--rows);
+  /* 세로 공간(화면 높이 - 위쪽 영역)에 맞춰 폭을 정한다 */
+  width: min(100%, 420px, calc((100dvh - var(--safe-top, 0px) - var(--board-reserved)) * var(--aspect)));
+  min-width: calc(44px * var(--hex-cols)); /* 육각형 폭(터치 타깃) 44px 하한 */
+  aspect-ratio: var(--aspect);
   container-type: inline-size;
   touch-action: none;
 }
-.tile {
-  display: grid;
-  place-items: center;
-  margin: 3px;
-  border-radius: 12px;
-  background: var(--tile-bg);
-  box-shadow: inset 0 0 0 1.5px var(--tile-line);
-  font-size: calc(100cqw / var(--cols) * 0.5);
-  line-height: 1;
-  transition: background-color 0.12s;
-}
-.tile.is-selected {
-  background: var(--brand-soft);
-  box-shadow: inset 0 0 0 2.5px var(--brand-primary);
-}
-.board.is-cleared .tile.is-selected {
-  background: #e3f8ee;
-  box-shadow: inset 0 0 0 2.5px var(--color-success);
-}
-.tile.is-wrong {
-  background: #ffe9eb;
-  box-shadow: inset 0 0 0 2.5px var(--color-danger);
-  animation: shake 0.35s;
-}
-.board-line {
-  position: absolute;
-  inset: 0;
+.board-svg {
+  display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
+}
+
+/* 육각형 타일: 간격 없이 맞닿는다. 테두리 선 + 맞닿은 칸끼리 다른 바탕색으로 구분 */
+.hex {
+  stroke: #dcc8ad;
+  stroke-width: 0.035;
+  stroke-linejoin: round;
+  transition: fill 0.12s;
+}
+.hex.tint-0 { fill: #fffdf9; }
+.hex.tint-1 { fill: #fff4e6; }
+.hex.tint-2 { fill: #fdebd6; }
+.tile.is-selected .hex { fill: #ffd9bf; }
+.board.is-cleared .tile.is-selected .hex { fill: #c9f0dc; }
+.tile.is-wrong .hex { fill: #ffd6da; }
+
+.board-emojis {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* 육각형 중심에 놓고, 정사각 상자 안에서 가로·세로 가운데 정렬 */
+.hex-emoji {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% / var(--hex-cols) * 0.7);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  font-size: calc(100cqw / var(--hex-cols) * 0.5);
+  line-height: 1;
+}
+
+.hex-mark {
+  fill: none;
+  stroke-width: 0.06;
+  stroke-linejoin: round;
   pointer-events: none;
 }
-.board-line polyline {
+.hex-mark.is-selected { stroke: var(--brand-primary); }
+.board.is-cleared .hex-mark.is-selected { stroke: var(--color-success); }
+.hex-mark.is-wrong {
+  stroke: var(--color-danger);
+  animation: mark-flash 0.35s ease-in-out 2;
+}
+@keyframes mark-flash {
+  50% { stroke-opacity: 0.2; }
+}
+
+.board-line {
   fill: none;
   stroke: var(--brand-primary);
   stroke-opacity: 0.55;
   stroke-width: 0.16;
   stroke-linecap: round;
   stroke-linejoin: round;
+  pointer-events: none;
 }
-.board.is-cleared .board-line polyline {
-  stroke: var(--color-success);
+.board.is-cleared .board-line { stroke: var(--color-success); }
+
+/* 일시정지 중에는 그림과 선을 가린다 */
+.board.is-concealed .hex { fill: var(--color-bg-canvas); }
+.board.is-concealed .hex-emoji,
+.board.is-concealed .hex-mark,
+.board.is-concealed .board-line {
+  visibility: hidden;
 }
 
 /* ── 게임 오버 ─────────────────────────── */
@@ -246,6 +287,28 @@ body {
   text-align: center;
   animation: slide-up 0.25s ease-out;
 }
+.overlay.is-center {
+  align-items: center;
+  padding: var(--space-5);
+}
+.dialog.is-modal {
+  max-width: 340px;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-radius: 24px;
+  animation: pop 0.25s ease-out;
+}
+.result-label {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-body-small);
+  color: var(--color-text-subtle);
+}
+.result-stage {
+  margin: var(--space-1) 0 var(--space-5);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--brand-primary);
+}
 .dialog-title {
   margin: 0;
   font-size: var(--font-size-title);
@@ -261,6 +324,32 @@ body {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+.dialog-actions.is-row {
+  flex-direction: row;
+}
+
+/* ── 카운트다운 ───────────────────────── */
+.countdown {
+  justify-content: center;
+}
+.countdown-word {
+  margin: 0;
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text-strong);
+  animation: count-pop 0.8s ease-out both;
+}
+.countdown-word.is-start {
+  font-size: 64px;
+  color: var(--brand-primary);
+}
+@keyframes count-pop {
+  0% { transform: scale(1.6); opacity: 0; }
+  25% { transform: scale(1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0.2; }
 }
 
 @keyframes shake {
@@ -281,4 +370,72 @@ body {
   display: block;
   object-fit: contain;
   pointer-events: none;
+}
+
+/* 세로가 짧은 기기(iPhone SE 등)는 새 그림을 줄여 타일판 자리를 확보한다 */
+@media (max-height: 700px) {
+  :root {
+    --board-reserved: 266px;
+  }
+  .bird-card .bird-img {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* ── 한붓그리기 결과 표시 ─────────────── */
+.board-result {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border-radius: 999px;
+  color: var(--color-text-inverse);
+  font-size: 28px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 4px 16px rgba(25, 31, 40, 0.2);
+  animation: result-pop 0.25s ease-out;
+}
+.board-result.is-success {
+  background: var(--color-success);
+}
+.board-result.is-fail {
+  background: var(--color-danger);
+}
+@keyframes result-pop {
+  from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* ── 일시정지: 화면 전체를 덮고 가운데에 안내 ── */
+.pause-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: var(--paper);
+}
+.pause-content {
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+}
+.pause-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: 700;
+  color: var(--color-text-subtle);
+}
+.pause-stage {
+  margin: var(--space-3) 0 var(--space-6);
+  font-size: var(--font-size-display);
+  font-weight: 700;
+  color: var(--color-text-strong);
 }

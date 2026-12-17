@@ -1,7 +1,8 @@
 import { BIRDS, type Bird } from '../birds';
 import { ALL_FOODS, type FoodType } from './foods';
+import { neighbors } from './hex';
 
-export const STAGE_TIME_MS = 10_000;
+export const STAGE_TIME_MS = 30_000;
 
 export type Cell = {
   food: FoodType;
@@ -24,8 +25,8 @@ const SINGLE_ONLY_UNTIL = 3;
 const MULTI_ONLY_FROM = 7;
 
 /** 타일판 크기 (고정) */
-export const BOARD_COLS = 7;
-export const BOARD_ROWS = 9;
+export const BOARD_COLS = 6;
+export const BOARD_ROWS = 8;
 
 /** 이어야 할 칸 수: 1스테이지 4칸에서 시작해 스테이지마다 1칸씩, 최대 20칸 */
 const MAX_TARGETS = 20;
@@ -75,7 +76,7 @@ export function createStage(stage: number, prevBirdId?: string): Stage {
   return { stage, bird, rows, cols, cells, targetCount };
 }
 
-/** 격자 위 자기 자신과 겹치지 않는 무작위 경로 (상하좌우·대각선 이동) */
+/** 육각형 판 위 자기 자신과 겹치지 않는 무작위 경로 (맞닿은 6칸으로 이동) */
 function randomPath(rows: number, cols: number, length: number): number[] {
   for (;;) {
     const path: number[] = [];
@@ -97,28 +98,6 @@ function randomPath(rows: number, cols: number, length: number): number[] {
 
     if (dfs(Math.floor(Math.random() * rows * cols))) return path;
   }
-}
-
-/** 주변 8칸 (대각선 포함) */
-export function neighbors(i: number, rows: number, cols: number): number[] {
-  const r = Math.floor(i / cols);
-  const c = i % cols;
-  const out: number[] = [];
-  for (let dr = -1; dr <= 1; dr++) {
-    for (let dc = -1; dc <= 1; dc++) {
-      const nr = r + dr;
-      const nc = c + dc;
-      if ((dr || dc) && nr >= 0 && nr < rows && nc >= 0 && nc < cols) out.push(nr * cols + nc);
-    }
-  }
-  return out;
-}
-
-/** 두 칸이 상하좌우 또는 대각선으로 붙어 있는지 */
-export function isAdjacent(a: number, b: number, cols: number) {
-  const dr = Math.abs(Math.floor(a / cols) - Math.floor(b / cols));
-  const dc = Math.abs((a % cols) - (b % cols));
-  return a !== b && dr <= 1 && dc <= 1;
 }
 
 function pick<T>(arr: readonly T[]): T {

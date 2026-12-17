@@ -4,6 +4,7 @@ import { Board } from '../components/Board';
 import { TimerBar } from '../components/TimerBar';
 import { FOODS } from '../game/foods';
 import { createStage, STAGE_TIME_MS } from '../game/stage';
+import { usePauseTriggers } from '../hooks/usePauseTriggers';
 
 type Status = 'playing' | 'cleared' | 'over';
 
@@ -11,9 +12,24 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
   const [stage, setStage] = useState(() => createStage(1));
   const [status, setStatus] = useState<Status>('playing');
   const [run, setRun] = useState(0); // 다시 하기 때마다 타이머를 새로 마운트
+  // 앱이 백그라운드로 가면 일시정지. 카운트다운 중에 나갔다면 멈춘 채로 시작한다.
+  const [paused, setPaused] = useState(() => document.visibilityState === 'hidden');
   const nextTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(nextTimer.current), []);
+
+  usePauseTriggers({
+    onPause: () => {
+      if (status !== 'over') setPaused(true);
+    },
+    // 게임 중 뒤로가기 → 일시정지, 일시정지·결과 화면에서 뒤로가기 → 처음으로
+    onBack: () => {
+      if (paused || status === 'over') onExit();
+      else setPaused(true);
+    },
+  });
+
+  const frozen = status !== 'playing' || paused;
 
   const handleComplete = () => {
     setStatus('cleared');
@@ -33,14 +49,16 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
 
   return (
     <main className="screen game">
+      {/* 오른쪽 위는 토스 앱의 더보기·닫기(X) 버튼 자리라 비워 둔다 */}
+      <header className="game-header">
+        <p className="stage-label">스테이지 {stage.stage}</p>
+      </header>
       <TimerBar
         key={`timer-${run}-${stage.stage}`}
         durationMs={STAGE_TIME_MS}
-        paused={status !== 'playing'}
+        paused={frozen}
         onEnd={() => setStatus('over')}
       />
-
-      <p className="stage-label">스테이지 {stage.stage}</p>
 
       <section className="bird-card" aria-label={`${bird.name}의 먹이: ${bird.foods.map((f) => FOODS[f].label).join(', ')}`}>
         <BirdIllustration bird={bird} size={96} />
@@ -51,17 +69,42 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
               <span className="tf">{FOODS[f].emoji}</span>
             </span>
           ))}
+          <span className="food-count">x {stage.targetCount}</span>
         </div>
-        {status === 'cleared' && <p className="cleared-badge">성공!</p>}
       </section>
 
-      <Board key={`board-${run}-${stage.stage}`} stage={stage} disabled={status !== 'playing'} cleared={status === 'cleared'} onComplete={handleComplete} />
+      <Board
+        key={`board-${run}-${stage.stage}`}
+        stage={stage}
+        disabled={frozen}
+        cleared={status === 'cleared'}
+        concealed={paused && status !== 'over'}
+        onComplete={handleComplete}
+      />
+
+      {paused && status !== 'over' && (
+        <div className="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <div className="pause-content">
+            <h2 id="pause-title" className="pause-title">일시정지</h2>
+            <p className="pause-stage">현재 스테이지 : {stage.stage}</p>
+            <div className="dialog-actions is-row">
+              <button type="button" className="btn btn-secondary" onClick={onExit}>
+                그만하기
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => setPaused(false)}>
+                계속하기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {status === 'over' && (
-        <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="over-title">
-          <div className="dialog">
+        <div className="overlay is-center" role="dialog" aria-modal="true" aria-labelledby="over-title">
+          <div className="dialog is-modal">
             <h2 id="over-title" className="dialog-title">시간이 다 됐어요</h2>
-            <p className="dialog-desc">스테이지 {stage.stage}까지 도전했어요</p>
+            <p className="result-label">도달한 스테이지</p>
+            <p className="result-stage">{stage.stage}</p>
             <div className="dialog-actions">
               <button type="button" className="btn btn-primary" onClick={handleRetry}>
                 다시 하기
