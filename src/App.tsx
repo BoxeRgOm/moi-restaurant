@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import './App.css';
+import { randomBird } from './birds';
 import { useSafeAreaVars } from './hooks/useSafeAreaVars';
 import { CountdownScreen } from './screens/CountdownScreen';
 import { GameScreen } from './screens/GameScreen';
@@ -10,11 +11,17 @@ type Screen = 'intro' | 'countdown' | 'game';
 function App() {
   useSafeAreaVars();
   const [screen, setScreen] = useState<Screen>('intro');
+  // 인트로에 보여 줄 새. 처음으로 돌아올 때마다 다른 새로 바뀐다.
+  const [introBird, setIntroBird] = useState(() => randomBird());
   const startGame = useCallback(() => setScreen('game'), []);
+  const backToIntro = () => {
+    setIntroBird((b) => randomBird(b.id));
+    setScreen('intro');
+  };
 
-  if (screen === 'intro') return <IntroScreen onStart={() => setScreen('countdown')} />;
-  if (screen === 'countdown') return <CountdownScreen onDone={startGame} />;
-  return <GameScreen onExit={() => setScreen('intro')} />;
+  if (screen === 'intro') return <IntroScreen bird={introBird} onStart={() => setScreen('countdown')} />;
+  if (screen === 'countdown') return <CountdownScreen color={introBird.color} onDone={startGame} />;
+  return <GameScreen onExit={backToIntro} />;
 }
 
 export default App;

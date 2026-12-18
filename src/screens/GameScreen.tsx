@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { BirdIllustration } from '../components/BirdIllustration';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { BirdIllustration, type Mood } from '../components/BirdIllustration';
 import { Board } from '../components/Board';
 import { TimerBar } from '../components/TimerBar';
 import { FOODS } from '../game/foods';
@@ -8,6 +8,9 @@ import { usePauseTriggers } from '../hooks/usePauseTriggers';
 
 type Status = 'playing' | 'cleared' | 'over';
 
+const ANGRY_MS = 2000;
+const HAPPY_MS = 1200;
+
 export function GameScreen({ onExit }: { onExit: () => void }) {
   const [stage, setStage] = useState(() => createStage(1));
   const [status, setStatus] = useState<Status>('playing');
@@ -15,8 +18,17 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
   // 앱이 백그라운드로 가면 일시정지. 카운트다운 중에 나갔다면 멈춘 채로 시작한다.
   const [paused, setPaused] = useState(() => document.visibilityState === 'hidden');
   const nextTimer = useRef<number | undefined>(undefined);
+  // 새 표정: 실패하면 화난 표정 2초, 성공하면 기분 좋은 표정으로 다음 스테이지까지
+  const [mood, setMood] = useState<Mood>('normal');
+  const moodTimer = useRef<number | undefined>(undefined);
 
-  useEffect(() => () => window.clearTimeout(nextTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(nextTimer.current);
+      window.clearTimeout(moodTimer.current);
+    },
+    [],
+  );
 
   usePauseTriggers({
     onPause: () => {
@@ -31,15 +43,26 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
 
   const frozen = status !== 'playing' || paused;
 
+  const handleFail = () => {
+    window.clearTimeout(moodTimer.current);
+    setMood('angry');
+    moodTimer.current = window.setTimeout(() => setMood('normal'), ANGRY_MS);
+  };
+
   const handleComplete = () => {
+    window.clearTimeout(moodTimer.current);
+    setMood('happy');
     setStatus('cleared');
     nextTimer.current = window.setTimeout(() => {
       setStage((s) => createStage(s.stage + 1, s.bird.id));
       setStatus('playing');
-    }, 800);
+      setMood('normal');
+    }, HAPPY_MS);
   };
 
   const handleRetry = () => {
+    window.clearTimeout(moodTimer.current);
+    setMood('normal');
     setStage(createStage(1));
     setStatus('playing');
     setRun((r) => r + 1);
@@ -48,7 +71,7 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
   const { bird } = stage;
 
   return (
-    <main className="screen game">
+    <main className="screen game" style={{ '--bird-bg': bird.color } as CSSProperties}>
       {/* 오른쪽 위는 토스 앱의 더보기·닫기(X) 버튼 자리라 비워 둔다 */}
       <header className="game-header">
         <p className="stage-label">스테이지 {stage.stage}</p>
@@ -61,7 +84,7 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
       />
 
       <section className="bird-card" aria-label={`${bird.name}의 먹이: ${bird.foods.map((f) => FOODS[f].label).join(', ')}`}>
-        <BirdIllustration bird={bird} size={96} />
+        <BirdIllustration key={bird.id} bird={bird} size={115} mood={mood} />
         <p className="bird-name">{bird.name}</p>
         <div className="bird-foods">
           {bird.foods.map((f) => (
@@ -80,6 +103,7 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
         cleared={status === 'cleared'}
         concealed={paused && status !== 'over'}
         onComplete={handleComplete}
+        onFail={handleFail}
       />
 
       {paused && status !== 'over' && (

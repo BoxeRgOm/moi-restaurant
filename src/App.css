@@ -1,15 +1,17 @@
 :root {
   /* 게임 화면에서 타일판 외 세로 공간(헤더·시간바·새 카드·여백) */
-  --board-reserved: 290px;
-  --brand-primary: #d9480f;
-  --brand-soft: #fff0e6;
-  --paper: #fffaf3;
+  --board-reserved: 309px; /* 새 그림 115px 기준 */
+  /* 일러스트 포스터 톤: 쨍한 단색 바탕 + 짙은 남색 글씨 + 빨간 포인트 */
+  --ink: #1d1b2c;
+  --ink-soft: rgba(29, 27, 44, 0.68);
+  --brand-primary: #e8372a;
+  --bird-bg: #ffffe5; /* 화면마다 그 새의 포스터 바탕색으로 바뀐다 */
+  --card: rgba(255, 255, 255, 0.62);
   --tile-bg: #ffffff;
-  --tile-line: #efe4d6;
 }
 
 body {
-  background: var(--paper);
+  background: var(--bird-bg);
   /* Tossface는 숫자 글리프도 갖고 있어 일반 텍스트 숫자가 회색으로 보인다 → 이모지는 .tf로만 쓴다 */
   font-family: -apple-system, system-ui, "Malgun Gothic", sans-serif;
 }
@@ -21,7 +23,9 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   padding: var(--space-4) var(--space-4) max(34px, env(safe-area-inset-bottom));
-  background: var(--paper);
+  background: var(--bird-bg);
+  color: var(--ink);
+  transition: background-color 0.4s ease;
 }
 
 /* ── 버튼 ─────────────────────────────── */
@@ -40,42 +44,78 @@ body {
 }
 .btn-primary {
   background: var(--brand-primary);
-  color: var(--color-text-inverse);
+  color: #ffffff;
 }
 .btn-secondary {
-  background: var(--color-bg-canvas);
-  color: var(--color-text-default);
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 
 /* ── 인트로 ───────────────────────────── */
 .intro {
-  padding-top: 15vh;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: calc(var(--safe-top, 0px) + 56px);
   text-align: center;
 }
 .intro-title {
   margin: 0;
-  font-size: 40px;
+  font-size: 44px;
   font-weight: 700;
-  color: var(--color-text-strong);
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 .intro-desc {
-  margin: var(--space-3) 0 var(--space-6);
-  font-size: var(--font-size-body-small);
-  color: var(--color-text-subtle);
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-body);
+  color: var(--ink-soft);
+  word-break: keep-all;
+}
+.postcard {
+  margin: 0;
+  padding: 10px 10px 0;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px var(--ink), 0 12px 28px rgba(29, 27, 44, 0.18);
+  transform: rotate(-1.5deg);
+}
+.postcard-art {
+  /* 남는 세로 공간에 맞춰 엽서 크기를 정한다(포스터 비율 720:1018) */
+  width: min(300px, calc(100vw - 72px), calc((100dvh - var(--safe-top, 0px) - 330px) * 0.7073));
+  aspect-ratio: 720 / 1018;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.bird-card-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.postcard-caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px 4px 12px;
+  text-align: left;
+}
+.postcard-label {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.postcard-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.postcard-foods {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 20px;
 }
 .intro-start {
-  max-width: 320px;
-}
-.intro-art {
-  margin-top: var(--space-6);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.intro-foods {
-  display: flex;
-  gap: var(--space-3);
-  font-size: 28px;
+  max-width: 360px;
 }
 
 /* ── 게임 ─────────────────────────────── */
@@ -91,7 +131,7 @@ body {
   width: 100%;
   height: 12px;
   border-radius: 6px;
-  background: var(--tile-line);
+  background: rgba(29, 27, 44, 0.14);
   overflow: hidden;
 }
 .timer-fill {
@@ -108,14 +148,14 @@ body {
 @keyframes timer-drain {
   0% {
     transform: scaleX(1);
-    background: var(--color-success);
+    background: var(--ink);
   }
   55% {
-    background: var(--color-warning);
+    background: var(--ink);
   }
   80%,
   100% {
-    background: var(--color-danger);
+    background: var(--brand-primary);
   }
   100% {
     transform: scaleX(0);
@@ -137,7 +177,7 @@ body {
   margin: 0;
   font-size: var(--font-size-title);
   font-weight: 700;
-  color: var(--color-text-strong);
+  color: var(--ink);
 }
 
 .bird-card {
@@ -149,13 +189,13 @@ body {
   max-width: 400px;
   padding: var(--space-2) 0 var(--space-3);
   border-radius: 20px;
-  background: var(--brand-soft);
+  background: var(--card);
 }
 .bird-name {
   margin: 0;
   font-size: var(--font-size-subtitle);
-  font-weight: 600;
-  color: var(--color-text-default);
+  font-weight: 700;
+  color: var(--ink);
 }
 .bird-foods {
   position: absolute;
@@ -169,7 +209,7 @@ body {
   margin-left: var(--space-1);
   font-size: var(--font-size-subtitle);
   font-weight: 700;
-  color: var(--color-text-strong);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .food-chip {
@@ -179,7 +219,6 @@ body {
   height: 36px;
   border-radius: 50%;
   background: var(--tile-bg);
-  box-shadow: 0 1px 4px rgba(25, 31, 40, 0.12);
   font-size: 20px;
 }
 /* ── 타일판 ───────────────────────────── */
@@ -199,19 +238,20 @@ body {
   overflow: visible;
 }
 
-/* 육각형 타일: 간격 없이 맞닿는다. 테두리 선 + 맞닿은 칸끼리 다른 바탕색으로 구분 */
+/* 육각형 타일: 간격 없이 맞닿는다. 남색 테두리 + 흰색 농도를 달리해 바탕색이 비치게 */
 .hex {
-  stroke: #dcc8ad;
-  stroke-width: 0.035;
+  stroke: var(--ink);
+  stroke-opacity: 0.5;
+  stroke-width: 0.03;
   stroke-linejoin: round;
-  transition: fill 0.12s;
+  transition: fill 0.12s, fill-opacity 0.12s;
 }
-.hex.tint-0 { fill: #fffdf9; }
-.hex.tint-1 { fill: #fff4e6; }
-.hex.tint-2 { fill: #fdebd6; }
-.tile.is-selected .hex { fill: #ffd9bf; }
-.board.is-cleared .tile.is-selected .hex { fill: #c9f0dc; }
-.tile.is-wrong .hex { fill: #ffd6da; }
+.hex.tint-0 { fill: #ffffff; fill-opacity: 0.92; }
+.hex.tint-1 { fill: #ffffff; fill-opacity: 0.74; }
+.hex.tint-2 { fill: #ffffff; fill-opacity: 0.56; }
+.tile.is-selected .hex { fill: #f1e2b3; fill-opacity: 1; } /* 차분한 모래빛 */
+.board.is-cleared .tile.is-selected .hex { fill: #cfe2c0; fill-opacity: 1; } /* 세이지 */
+.tile.is-wrong .hex { fill: #eec3bb; fill-opacity: 1; } /* 흐린 장밋빛 */
 
 .board-emojis {
   position: absolute;
@@ -235,14 +275,14 @@ body {
 
 .hex-mark {
   fill: none;
-  stroke-width: 0.06;
+  stroke-width: 0.045;
   stroke-linejoin: round;
   pointer-events: none;
 }
-.hex-mark.is-selected { stroke: var(--brand-primary); }
-.board.is-cleared .hex-mark.is-selected { stroke: var(--color-success); }
+.hex-mark.is-selected { stroke: #8a7a4e; }
+.board.is-cleared .hex-mark.is-selected { stroke: #5f7f54; }
 .hex-mark.is-wrong {
-  stroke: var(--color-danger);
+  stroke: #b0645a;
   animation: mark-flash 0.35s ease-in-out 2;
 }
 @keyframes mark-flash {
@@ -251,17 +291,17 @@ body {
 
 .board-line {
   fill: none;
-  stroke: var(--brand-primary);
-  stroke-opacity: 0.55;
-  stroke-width: 0.16;
+  stroke: #8a7a4e;
+  stroke-opacity: 0.6;
+  stroke-width: 0.14;
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
 }
-.board.is-cleared .board-line { stroke: var(--color-success); }
+.board.is-cleared .board-line { stroke: #5f7f54; }
 
 /* 일시정지 중에는 그림과 선을 가린다 */
-.board.is-concealed .hex { fill: var(--color-bg-canvas); }
+.board.is-concealed .hex { fill: #ffffff; fill-opacity: 0.5; }
 .board.is-concealed .hex-emoji,
 .board.is-concealed .hex-mark,
 .board.is-concealed .board-line {
@@ -295,12 +335,13 @@ body {
   max-width: 340px;
   padding: var(--space-6) var(--space-5) var(--space-5);
   border-radius: 24px;
+  box-shadow: 0 0 0 3px var(--ink);
   animation: pop 0.25s ease-out;
 }
 .result-label {
   margin: var(--space-4) 0 0;
-  font-size: var(--font-size-body-small);
-  color: var(--color-text-subtle);
+  font-size: var(--font-size-body);
+  color: var(--ink-soft);
 }
 .result-stage {
   margin: var(--space-1) 0 var(--space-5);
@@ -313,12 +354,12 @@ body {
   margin: 0;
   font-size: var(--font-size-title);
   font-weight: 700;
-  color: var(--color-text-strong);
+  color: var(--ink);
 }
 .dialog-desc {
   margin: var(--space-2) 0 var(--space-5);
   font-size: var(--font-size-body);
-  color: var(--color-text-subtle);
+  color: var(--ink-soft);
 }
 .dialog-actions {
   display: flex;
@@ -338,7 +379,7 @@ body {
   font-size: 96px;
   font-weight: 700;
   line-height: 1;
-  color: var(--color-text-strong);
+  color: var(--ink);
   animation: count-pop 0.8s ease-out both;
 }
 .countdown-word.is-start {
@@ -352,11 +393,6 @@ body {
   100% { opacity: 0.2; }
 }
 
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
-}
 @keyframes pop {
   from { transform: scale(0.6); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
@@ -366,20 +402,58 @@ body {
   to { transform: translateY(0); }
 }
 
-.bird-img {
-  display: block;
-  object-fit: contain;
+.bird-figure {
+  position: relative;
+  flex: none;
   pointer-events: none;
+}
+.bird-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bird-figure.mood-angry .bird-svg {
+  animation: bird-shake 0.4s ease-in-out 2;
+}
+.bird-figure.mood-happy .bird-svg {
+  animation: bird-hop 0.45s ease-out 2;
+}
+.bird-badge {
+  position: absolute;
+  font-size: 22px;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  animation: badge-pop 0.3s ease-out both;
+}
+@keyframes bird-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-3px) rotate(-3deg); }
+  75% { transform: translateX(3px) rotate(3deg); }
+}
+@keyframes bird-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-8px); }
+}
+@keyframes badge-pop {
+  from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 }
 
 /* 세로가 짧은 기기(iPhone SE 등)는 새 그림을 줄여 타일판 자리를 확보한다 */
 @media (max-height: 700px) {
   :root {
-    --board-reserved: 266px;
+    --board-reserved: 280px;
   }
-  .bird-card .bird-img {
-    width: 72px;
-    height: 72px;
+  .bird-card .bird-figure {
+    width: 86px !important; /* 인라인 크기(115px)를 줄인다 */
+    height: 86px !important;
+  }
+  .intro {
+    padding-top: calc(var(--safe-top, 0px) + 28px);
+  }
+  .intro-title {
+    font-size: 36px;
   }
 }
 
@@ -401,10 +475,10 @@ body {
   animation: result-pop 0.25s ease-out;
 }
 .board-result.is-success {
-  background: var(--color-success);
+  background: #5f7f54;
 }
 .board-result.is-fail {
-  background: var(--color-danger);
+  background: #b0645a;
 }
 @keyframes result-pop {
   from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
@@ -420,7 +494,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: var(--space-5);
-  background: var(--paper);
+  background: var(--bird-bg);
 }
 .pause-content {
   width: 100%;
@@ -431,11 +505,11 @@ body {
   margin: 0;
   font-size: var(--font-size-title);
   font-weight: 700;
-  color: var(--color-text-subtle);
+  color: var(--ink-soft);
 }
 .pause-stage {
   margin: var(--space-3) 0 var(--space-6);
   font-size: var(--font-size-display);
   font-weight: 700;
-  color: var(--color-text-strong);
+  color: var(--ink);
 }

@@ -27,3 +27,6 @@ dist-ssr
 
 # Apps in Toss design-guide failure trace
 .ait-design-guide-failed
+
+# 원본 일러스트 포스터(대용량). 게임은 잘라낸 images/*.webp만 쓴다
+src/birds/images/originals/

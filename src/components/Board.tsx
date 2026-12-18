@@ -11,6 +11,8 @@ type Props = {
   /** 일시정지 중에는 타일 그림을 가린다 */
   concealed?: boolean;
   onComplete: () => void;
+  /** 한붓그리기에 실패했을 때 */
+  onFail?: () => void;
 };
 
 /**
@@ -21,7 +23,7 @@ const HIT_RADIUS = 0.42;
 /** 선택·실패 표시 테두리를 칸 안쪽으로 들이는 정도 (폭 대비) */
 const MARK_INSET = 0.07;
 
-export function Board({ stage, disabled, cleared, concealed = false, onComplete }: Props) {
+export function Board({ stage, disabled, cleared, concealed = false, onComplete, onFail }: Props) {
   const { rows, cols, cells, targetCount } = stage;
   const size = boardSize(rows, cols);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -48,6 +50,7 @@ export function Board({ stage, disabled, cleared, concealed = false, onComplete 
   const fail = (cellsToMark: number[]) => {
     reset();
     vibrateFail();
+    onFail?.();
     setWrong(cellsToMark);
     setResult('fail');
     window.clearTimeout(failTimer.current);
