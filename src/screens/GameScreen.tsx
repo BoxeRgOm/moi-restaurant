@@ -3,6 +3,7 @@ import type { Mood } from '../components/BirdIllustration';
 import { CustomerCard } from '../components/CustomerCard';
 import { Board } from '../components/Board';
 import { TimerBar } from '../components/TimerBar';
+import { Close } from '../components/icons';
 import { createStage, STAGE_TIME_MS } from '../game/stage';
 import { usePauseTriggers } from '../hooks/usePauseTriggers';
 
@@ -11,7 +12,13 @@ type Status = 'playing' | 'cleared' | 'over';
 const ANGRY_MS = 2000;
 const HAPPY_MS = 1200;
 
-export function GameScreen({ onExit }: { onExit: () => void }) {
+type Props = {
+  onExit: () => void;
+  /** 스테이지에 도달할 때마다 알린다(최고 기록 저장용) */
+  onStage?: (stage: number) => void;
+};
+
+export function GameScreen({ onExit, onStage }: Props) {
   const [stage, setStage] = useState(() => createStage(1));
   const [status, setStatus] = useState<Status>('playing');
   const [run, setRun] = useState(0); // 다시 하기 때마다 타이머를 새로 마운트
@@ -29,6 +36,10 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
     },
     [],
   );
+
+  useEffect(() => {
+    onStage?.(stage.stage);
+  }, [stage.stage, onStage]);
 
   usePauseTriggers({
     onPause: () => {
@@ -74,6 +85,15 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
     <main className="screen game" style={{ '--bird-bg': bird.color } as CSSProperties}>
       {/* 오른쪽 위는 토스 앱의 더보기·닫기(X) 버튼 자리라 비워 둔다 */}
       <header className="game-header">
+        <button
+          type="button"
+          className="icon-button game-close"
+          aria-label="일시정지"
+          disabled={status === 'over'}
+          onClick={() => setPaused(true)}
+        >
+          <Close size={26} />
+        </button>
         <p className="stage-label">스테이지 {stage.stage}</p>
       </header>
       <TimerBar

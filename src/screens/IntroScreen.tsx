@@ -6,10 +6,18 @@ import { IntroMenu } from '../components/IntroMenu';
 import { FOODS } from '../game/foods';
 
 /** 인트로: 16마리 중 한 마리의 원본 일러스트를 엽서처럼 보여 준다 */
-export function IntroScreen({ bird, onStart, onGuests }: { bird: Bird; onStart: () => void; onGuests: () => void }) {
+type Props = {
+  bird: Bird;
+  bestStage: number;
+  onStart: () => void;
+  onGuests: () => void;
+  onTutorial: () => void;
+};
+
+export function IntroScreen({ bird, bestStage, onStart, onGuests, onTutorial }: Props) {
   return (
     <main className="screen intro" style={{ '--bird-bg': bird.color } as CSSProperties}>
-      <IntroMenu onGuests={onGuests} />
+      <IntroMenu bestStage={bestStage} onGuests={onGuests} onTutorial={onTutorial} />
       <header className="intro-head">
         <h1 className="intro-title">모이식당</h1>
         <p className="intro-desc">새가 먹는 모이만 골라 한 번에 이어 주세요</p>

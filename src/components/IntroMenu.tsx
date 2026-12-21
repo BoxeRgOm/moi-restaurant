@@ -12,7 +12,14 @@ function MenuIcon() {
 }
 
 /** 인트로 왼쪽 위 더보기 메뉴 */
-export function IntroMenu({ onGuests }: { onGuests: () => void }) {
+type Props = {
+  /** 나의 최고 스테이지(0이면 아직 기록 없음) */
+  bestStage: number;
+  onGuests: () => void;
+  onTutorial: () => void;
+};
+
+export function IntroMenu({ bestStage, onGuests, onTutorial }: Props) {
   const [open, setOpen] = useState(false);
   // 메뉴가 열려 있을 때 뒤로가기 → 메뉴만 닫는다
   useBackHandler(open ? () => setOpen(false) : null);
@@ -33,16 +40,23 @@ export function IntroMenu({ onGuests }: { onGuests: () => void }) {
         <div className="menu-layer" onClick={() => setOpen(false)}>
           <div className="menu-panel" role="dialog" aria-label="더보기" onClick={(e) => e.stopPropagation()}>
             <div className="menu-row">
+              <span>나의 최고 스테이지</span>
+              <span className={bestStage ? 'menu-best' : 'menu-value'}>{bestStage ? `${bestStage} 스테이지` : '기록 없음'}</span>
+            </div>
+            <div className="menu-row">
               <span>버전 정보</span>
               <span className="menu-value">{APP_VERSION}</span>
             </div>
-            <button type="button" className="menu-row" disabled>
-              <span>게임 방법</span>
-              <span className="menu-soon">준비 중</span>
-            </button>
-            <button type="button" className="menu-row" disabled>
+            <button
+              type="button"
+              className="menu-row"
+              onClick={() => {
+                setOpen(false);
+                onTutorial();
+              }}
+            >
               <span>튜토리얼</span>
-              <span className="menu-soon">준비 중</span>
+              <ChevronRight size={20} />
             </button>
             <button
               type="button"
@@ -54,6 +68,10 @@ export function IntroMenu({ onGuests }: { onGuests: () => void }) {
             >
               <span>모이식당 손님들</span>
               <ChevronRight size={20} />
+            </button>
+            <button type="button" className="menu-row" disabled>
+              <span>만든 사람들</span>
+              <span className="menu-soon">준비 중</span>
             </button>
           </div>
         </div>

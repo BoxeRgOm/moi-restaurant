@@ -204,6 +204,10 @@ button.menu-row:not(:disabled):active {
 @keyframes fade-in {
   from { opacity: 0; }
 }
+.menu-best {
+  font-weight: 700;
+  color: var(--ink);
+}
 @keyframes menu-pop {
   from { transform: scale(0.92); opacity: 0; }
 }
@@ -397,6 +401,11 @@ button.menu-row:not(:disabled):active {
 .game-header .stage-label {
   margin-top: 4px;
 }
+/* 왼쪽 위 X: 누르면 일시정지 */
+.game-close {
+  margin-left: -10px;
+  margin-right: 2px;
+}
 .stage-label {
   margin: 0;
   font-size: var(--font-size-title);
@@ -495,6 +504,7 @@ button.menu-row:not(:disabled):active {
 .hex.tint-0 { fill: #ffffff; fill-opacity: 0.92; }
 .hex.tint-1 { fill: #ffffff; fill-opacity: 0.74; }
 .hex.tint-2 { fill: #ffffff; fill-opacity: 0.56; }
+.hex.is-hint { fill: #ffc9d6; fill-opacity: 1; }
 .tile.is-selected .hex { fill: #f1e2b3; fill-opacity: 1; } /* 차분한 모래빛 */
 .board.is-cleared .tile.is-selected .hex { fill: #cfe2c0; fill-opacity: 1; } /* 세이지 */
 .tile.is-wrong .hex { fill: #eec3bb; fill-opacity: 1; } /* 흐린 장밋빛 */
@@ -759,5 +769,50 @@ button.menu-row:not(:disabled):active {
   margin: var(--space-3) 0 var(--space-6);
   font-size: var(--font-size-display);
   font-weight: 700;
+  color: var(--ink);
+}
+
+/* ── 튜토리얼 ─────────────────────────── */
+.coach-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  animation: fade-in 0.2s ease-out;
+}
+.coach-spot {
+  position: absolute;
+  border-radius: 18px;
+  box-shadow: 0 0 0 200vmax var(--dim);
+  pointer-events: none;
+}
+.coach-bubble {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  max-width: 440px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  word-break: keep-all;
+  animation: menu-pop 0.2s ease-out;
+}
+.coach-count {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-caption, 13px);
+  font-weight: 700;
+  color: var(--color-text-subtle, #6b6b80);
+}
+.coach-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-title, 20px);
+  font-weight: 700;
+  color: var(--ink);
+}
+.coach-text {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-body, 15px);
+  line-height: 1.5;
   color: var(--ink);
 }

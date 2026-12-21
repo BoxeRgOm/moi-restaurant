@@ -14,6 +14,8 @@ type Props = {
   onComplete: () => void;
   /** 한붓그리기에 실패했을 때 */
   onFail?: () => void;
+  /** 바탕색으로 미리 보여 줄 칸(튜토리얼 하트) */
+  hint?: ReadonlySet<number>;
 };
 
 /**
@@ -24,7 +26,7 @@ const HIT_RADIUS = 0.42;
 /** 선택·실패 표시 테두리를 칸 안쪽으로 들이는 정도 (폭 대비) */
 const MARK_INSET = 0.07;
 
-export function Board({ stage, disabled, cleared, concealed = false, onComplete, onFail }: Props) {
+export function Board({ stage, disabled, cleared, concealed = false, onComplete, onFail, hint }: Props) {
   const { rows, cols, cells, targetCount } = stage;
   const size = boardSize(rows, cols);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -178,7 +180,7 @@ export function Board({ stage, disabled, cleared, concealed = false, onComplete,
             role="gridcell"
             aria-label={FOODS[cell.food].label}
           >
-            <polygon className={`hex tint-${tint(i, cols)}`} points={hexPoints(i, cols)} />
+            <polygon className={`hex tint-${tint(i, cols)}${hint?.has(i) ? ' is-hint' : ''}`} points={hexPoints(i, cols)} />
           </g>
         ))}
         {/* 선택·실패 테두리는 이웃 타일에 가려지지 않게 맨 위에 그린다 */}

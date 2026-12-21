@@ -12,6 +12,10 @@ function isDark(hex: string) {
   return 0.299 * r + 0.587 * g + 0.114 * b < 110;
 }
 
+/** 새애니 목 띠 수와 띠 겹침(px, 긴 변 720 기준). scratchpad anim.py와 같아야 한다 */
+const NECK_STRIPS = 4;
+const NECK_OVERLAP = 10;
+
 const reduceMotion =
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -105,58 +109,62 @@ export function BirdLayers({ bird, mood = 'normal', animate = false }: { bird: B
   }
 
   const { head, pivot } = bird.face;
-  const cx = (head[0] / 100) * w;
-  const cy = (head[1] / 100) * h;
   const R = (head[2] / 100) * w;
   const px = (pivot[0] / 100) * w;
   const py = (pivot[1] / 100) * h;
-  // 머리 쪽 반평면: 회전축을 지나고 (머리 중심 - 회전축)에 수직인 선의 머리 쪽
-  const len = Math.hypot(cx - px, cy - py) || 1;
-  const ux = (cx - px) / len;
-  const uy = (cy - py) / len;
+  // 목 방향(회전축 → 머리 중심) 단위 벡터와 그에 수직인 벡터
+  const hx = (head[0] / 100) * w - px;
+  const hy = (head[1] / 100) * h - py;
+  const len = Math.hypot(hx, hy) || 1;
+  const ux = hx / len;
+  const uy = hy / len;
   const L = Math.max(w, h) * 3;
-  const half = [
-    [px - uy * L, py + ux * L],
-    [px - uy * L + ux * L, py + ux * L + uy * L],
-    [px + uy * L + ux * L, py - ux * L + uy * L],
-    [px + uy * L, py - ux * L],
-  ]
-    .map((p) => p.join(','))
-    .join(' ');
+  /** 목 방향 좌표(side)가 lo 이상 hi 미만인 띠 */
+  const band = (lo: number, hi: number) =>
+    [
+      [px + ux * lo - uy * L, py + uy * lo + ux * L],
+      [px + ux * hi - uy * L, py + uy * hi + ux * L],
+      [px + ux * hi + uy * L, py + uy * hi - ux * L],
+      [px + ux * lo + uy * L, py + uy * lo - ux * L],
+    ]
+      .map((p) => p.join(','))
+      .join(' ');
+  // 목이 휘는 구간: 회전축 아래 B, 위 B0. 이 구간을 NECK_STRIPS개 띠로 나눠 위로 갈수록 더 돌린다
+  const [bendBelow, bendAbove] = bird.face.bend ?? [45, 12];
+  const B = (bendBelow / 100) * R;
+  const B0 = (bendAbove / 100) * R;
+  const overlap = (NECK_OVERLAP / 720) * Math.max(w, h);
+  const t = Array.from({ length: NECK_STRIPS + 1 }, (_, k) => -B + (k * (B + B0)) / NECK_STRIPS);
   // 부리 쪽으로 갸웃 → 잠깐 멈춤 → 반대로 살짝 → 제자리에서 쉼
-  const a = (deg: number) => `${deg * dir} ${px} ${py}`;
-  const values = [a(0), a(4), a(4), a(-2.5), a(0), a(0)].join('; ');
+  const values = (f: number) => [0, 4, 4, -2.5, 0, 0].map((deg) => `${deg * dir * f} ${px} ${py}`).join('; ');
 
   return (
     <g>
       <defs>
-        <clipPath id={`half-${id}`}>
-          <polygon points={half} />
-        </clipPath>
-        <clipPath id={`head-${id}`}>
-          <circle cx={cx} cy={cy} r={R} />
-        </clipPath>
+        {t.slice(1).map((_, i) => (
+          <clipPath key={i} id={`neck-${id}-${i}`}>
+            <polygon points={band(t[i], i === NECK_STRIPS - 1 ? L : t[i + 1] + overlap)} />
+          </clipPath>
+        ))}
       </defs>
-      {/* 몸: 머리 테두리만 지운 그림이라 머리가 돌아도 목에 틈이 생기지 않는다 */}
+      {/* 몸: 머리와 목 윗부분을 뺀 그림 */}
       <image href={bird.bodyImage} width={w} height={h} />
-      <g>
-        <animateTransform
-          attributeName="transform"
-          type="rotate"
-          values={values}
-          keyTimes="0; 0.18; 0.4; 0.62; 0.8; 1"
-          calcMode="spline"
-          keySplines="0.45 0 0.55 1; 0 0 1 1; 0.45 0 0.55 1; 0.45 0 0.55 1; 0 0 1 1"
-          dur="6s"
-          repeatCount="indefinite"
-        />
-        <g clipPath={`url(#half-${id})`}>
-          <g clipPath={`url(#head-${id})`}>
-            <image href={bird.image} width={w} height={h} />
-          </g>
+      {t.slice(1).map((_, i) => (
+        <g key={i}>
+          <animateTransform
+            attributeName="transform"
+            type="rotate"
+            values={values((i + 1) / NECK_STRIPS)}
+            keyTimes="0; 0.18; 0.4; 0.62; 0.8; 1"
+            calcMode="spline"
+            keySplines="0.45 0 0.55 1; 0 0 1 1; 0.45 0 0.55 1; 0.45 0 0.55 1; 0 0 1 1"
+            dur="6s"
+            repeatCount="indefinite"
+          />
+          <image href={bird.headImage} width={w} height={h} clipPath={`url(#neck-${id}-${i})`} />
+          {i === NECK_STRIPS - 1 && <FaceMarks bird={bird} mood={mood} />}
         </g>
-        <FaceMarks bird={bird} mood={mood} />
-      </g>
+      ))}
     </g>
   );
 }
