@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { BirdIllustration, type Mood } from '../components/BirdIllustration';
+import type { Mood } from '../components/BirdIllustration';
+import { CustomerCard } from '../components/CustomerCard';
 import { Board } from '../components/Board';
 import { TimerBar } from '../components/TimerBar';
-import { FOODS } from '../game/foods';
 import { createStage, STAGE_TIME_MS } from '../game/stage';
 import { usePauseTriggers } from '../hooks/usePauseTriggers';
 
@@ -83,18 +83,7 @@ export function GameScreen({ onExit }: { onExit: () => void }) {
         onEnd={() => setStatus('over')}
       />
 
-      <section className="bird-card" aria-label={`${bird.name}의 먹이: ${bird.foods.map((f) => FOODS[f].label).join(', ')}`}>
-        <BirdIllustration key={bird.id} bird={bird} size={115} mood={mood} />
-        <p className="bird-name">{bird.name}</p>
-        <div className="bird-foods">
-          {bird.foods.map((f) => (
-            <span key={f} className="food-chip">
-              <span className="tf">{FOODS[f].emoji}</span>
-            </span>
-          ))}
-          <span className="food-count">x {stage.targetCount}</span>
-        </div>
-      </section>
+      <CustomerCard key={`card-${run}-${stage.stage}`} bird={bird} mood={mood} targetCount={stage.targetCount} />
 
       <Board
         key={`board-${run}-${stage.stage}`}

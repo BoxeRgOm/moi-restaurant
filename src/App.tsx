@@ -4,9 +4,10 @@ import { randomBird } from './birds';
 import { useSafeAreaVars } from './hooks/useSafeAreaVars';
 import { CountdownScreen } from './screens/CountdownScreen';
 import { GameScreen } from './screens/GameScreen';
+import { GuestsScreen } from './screens/GuestsScreen';
 import { IntroScreen } from './screens/IntroScreen';
 
-type Screen = 'intro' | 'countdown' | 'game';
+type Screen = 'intro' | 'countdown' | 'game' | 'guests';
 
 function App() {
   useSafeAreaVars();
@@ -19,7 +20,9 @@ function App() {
     setScreen('intro');
   };
 
-  if (screen === 'intro') return <IntroScreen bird={introBird} onStart={() => setScreen('countdown')} />;
+  if (screen === 'intro')
+    return <IntroScreen bird={introBird} onStart={() => setScreen('countdown')} onGuests={() => setScreen('guests')} />;
+  if (screen === 'guests') return <GuestsScreen start={introBird} onClose={() => setScreen('intro')} />;
   if (screen === 'countdown') return <CountdownScreen color={introBird.color} onDone={startGame} />;
   return <GameScreen onExit={backToIntro} />;
 }

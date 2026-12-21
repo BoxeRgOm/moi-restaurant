@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { FOODS } from '../game/foods';
 import { vibrateFail, vibrateSuccess } from '../game/haptics';
+import { FoodIcon } from './FoodIcon';
 import { boardSize, cellAtPoint, center, hexPoints, isAdjacent, tint } from '../game/hex';
 import type { Stage } from '../game/stage';
 
@@ -196,10 +197,10 @@ export function Board({ stage, disabled, cleared, concealed = false, onComplete,
           return (
             <span
               key={i}
-              className="hex-emoji tf"
+              className="hex-emoji"
               style={{ left: `${(p.x / size.width) * 100}%`, top: `${(p.y / size.height) * 100}%` }}
             >
-              {FOODS[cell.food].emoji}
+              <FoodIcon food={cell.food} />
             </span>
           );
         })}

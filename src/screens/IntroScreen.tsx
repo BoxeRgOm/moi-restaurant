@@ -1,12 +1,15 @@
 import type { CSSProperties } from 'react';
 import type { Bird } from '../birds';
 import { BirdCard } from '../components/BirdIllustration';
+import { FoodIcon } from '../components/FoodIcon';
+import { IntroMenu } from '../components/IntroMenu';
 import { FOODS } from '../game/foods';
 
 /** 인트로: 16마리 중 한 마리의 원본 일러스트를 엽서처럼 보여 준다 */
-export function IntroScreen({ bird, onStart }: { bird: Bird; onStart: () => void }) {
+export function IntroScreen({ bird, onStart, onGuests }: { bird: Bird; onStart: () => void; onGuests: () => void }) {
   return (
     <main className="screen intro" style={{ '--bird-bg': bird.color } as CSSProperties}>
+      <IntroMenu onGuests={onGuests} />
       <header className="intro-head">
         <h1 className="intro-title">모이식당</h1>
         <p className="intro-desc">새가 먹는 모이만 골라 한 번에 이어 주세요</p>
@@ -21,9 +24,7 @@ export function IntroScreen({ bird, onStart }: { bird: Bird; onStart: () => void
           <span className="postcard-name">{bird.name}</span>
           <span className="postcard-foods" aria-label={`먹이: ${bird.foods.map((f) => FOODS[f].label).join(', ')}`}>
             {bird.foods.map((f) => (
-              <span key={f} className="tf" aria-hidden="true">
-                {FOODS[f].emoji}
-              </span>
+              <FoodIcon key={f} food={f} />
             ))}
           </span>
         </figcaption>

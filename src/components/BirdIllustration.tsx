@@ -28,6 +28,33 @@ function faceGeometry(bird: Bird) {
   return { w, h, ex, ey, r, s, dir };
 }
 
+/**
+ * 표정 배지(💢/🎵) 위치. 머리 원 바깥, 부리 반대쪽 위에 띄운다.
+ * 위쪽 대각선부터 각도를 내려가며 상자 안에 들어가면서 머리와 겹치지 않는 첫 자리를 고른다.
+ * 정사각 상자 안 위치(%)라 CSS로 그림 크기를 바꿔도 따라간다.
+ */
+function badgePosition(bird: Bird): [number, number] {
+  const { w, h, dir } = faceGeometry(bird);
+  const [hx, hy, hr] = bird.face.head;
+  const m = Math.max(w, h);
+  const cx = (m - w) / 2 + (hx / 100) * w;
+  const cy = (m - h) / 2 + (hy / 100) * h;
+  const R = (hr / 100) * w;
+  const br = m * 0.12; // 배지 반지름(작은 화면 기준) + 여유
+  const lo = m * 0.06;
+  const hi = m * 0.94;
+  let best: [number, number, number] | null = null;
+  for (let deg = 60; deg >= -45; deg -= 5) {
+    const a = (deg * Math.PI) / 180;
+    const bx = Math.min(hi, Math.max(lo, cx - dir * Math.cos(a) * (R + br)));
+    const by = Math.min(hi, Math.max(lo, cy - Math.sin(a) * (R + br)));
+    const clear = Math.hypot(bx - cx, by - cy) - R - br;
+    if (!best || clear > best[2]) best = [bx, by, clear];
+    if (clear >= -0.5) break;
+  }
+  return [(best![0] / m) * 100, (best![1] / m) * 100];
+}
+
 /** 눈 위에 덧그리는 표정 */
 function FaceMarks({ bird, mood }: { bird: Bird; mood: Mood }) {
   if (mood === 'normal') return null;
@@ -139,12 +166,8 @@ export function BirdLayers({ bird, mood = 'normal', animate = false }: { bird: B
  * mood가 angry면 눈 위에 찌푸린 눈썹을, happy면 눈을 감고 웃는 눈(^)을 덧그린다.
  */
 export function BirdIllustration({ bird, size = 140, mood = 'normal' }: { bird: Bird; size?: number; mood?: Mood }) {
-  const { w, h, ex, ey, s, dir } = faceGeometry(bird);
-  // 표정 배지는 머리 뒤쪽(부리 반대쪽)에 띄운다.
-  // 정사각 상자 안 위치(%)로 잡아, CSS로 그림 크기를 바꿔도 따라간다
-  const m = Math.max(w, h);
-  const badgeX = (((m - w) / 2 + ex - dir * s * 3.2) / m) * 100;
-  const badgeY = (((m - h) / 2 + ey - s * 1.2) / m) * 100;
+  const [w, h] = bird.face.size;
+  const [badgeX, badgeY] = badgePosition(bird);
 
   return (
     <div className={`bird-figure mood-${mood}`} style={{ width: size, height: size }}>
