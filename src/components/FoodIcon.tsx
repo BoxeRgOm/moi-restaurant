@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import type { FoodType } from '../game/foods';
 
 /**
- * 먹이 아이콘 5종. 새 일러스트(장회영 작가 포스터)처럼 윤곽선 없는 납작한 색면으로 그렸다.
+ * 먹이 아이콘 6종. 새 일러스트(장회영 작가 포스터)처럼 윤곽선 없는 납작한 색면으로 그렸다.
  * viewBox 0 0 100 100, 크기는 부모가 정한다(width·height 100%).
  */
 const INK = '#1d1b2c';
@@ -140,12 +140,39 @@ function Fruit() {
   );
 }
 
+function Crab() {
+  const leg = '#c9561f';
+  return (
+    <g>
+      {/* 다리: 양쪽 세 개씩 */}
+      <path d="M30 64 L16 70 L12 80 M30 58 L13 58 L7 66 M33 70 L22 80 L20 89" stroke={leg} strokeWidth="4.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M70 64 L84 70 L88 80 M70 58 L87 58 L93 66 M67 70 L78 80 L80 89" stroke={leg} strokeWidth="4.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {/* 집게 팔 */}
+      <path d="M36 52 L24 40 M64 52 L76 40" stroke={leg} strokeWidth="5" fill="none" strokeLinecap="round" />
+      {/* 집게 */}
+      <path d="M24 42 Q10 38 12 24 Q14 14 24 16 L22 26 L30 24 Q34 36 24 42 Z" fill="#e8743a" />
+      <path d="M76 42 Q90 38 88 24 Q86 14 76 16 L78 26 L70 24 Q66 36 76 42 Z" fill="#e8743a" />
+      {/* 등딱지 */}
+      <ellipse cx="50" cy="62" rx="24" ry="17" fill="#e8743a" />
+      <path d="M28 66 Q50 84 72 66 Q66 78 50 79 Q34 78 28 66 Z" fill="#c9561f" />
+      <ellipse cx="42" cy="56" rx="7" ry="3.4" transform="rotate(-15 42 56)" fill="#ffffff" opacity="0.45" />
+      {/* 눈자루와 눈 */}
+      <path d="M43 47 L41 38 M57 47 L59 38" stroke={leg} strokeWidth="3.2" strokeLinecap="round" />
+      <circle cx="41" cy="36" r="4.4" fill={INK} />
+      <circle cx="59" cy="36" r="4.4" fill={INK} />
+      <circle cx="42.2" cy="34.8" r="1.4" fill="#ffffff" />
+      <circle cx="60.2" cy="34.8" r="1.4" fill="#ffffff" />
+    </g>
+  );
+}
+
 const ICONS: Record<FoodType, () => JSX.Element> = {
   worm: Worm,
   grain: Grain,
   fish: Fish,
   rodent: Rodent,
   fruit: Fruit,
+  crustacean: Crab,
 };
 
 export function FoodIcon({ food, className }: { food: FoodType; className?: string }) {
